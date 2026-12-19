@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { Analytics } from '@vercel/analytics/react';
 
 const STORAGE_KEY = "registro-numeros-v1";
-
 
 function getToday() {
   const now = new Date();
@@ -44,6 +44,7 @@ function App() {
   const [time, setTime] = useState(
     new Date().toTimeString().slice(0, 5)
   );
+
   const [observation, setObservation] = useState("");
   const [expanded, setExpanded] = useState({});
   const [feedback, setFeedback] = useState("");
@@ -307,6 +308,7 @@ function App() {
         <span>Seus dados ficam salvos somente neste dispositivo.</span>
         <span>Feito para manter tudo em ordem.</span>
       </footer>
+      <Analytics />
     </main>
   );
 }
