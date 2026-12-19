@@ -73,15 +73,10 @@ function App() {
       return;
     }
 
-    if (!date) {
-      setFeedback("Selecione uma data.");
-      return;
-    }
-
     const newEntry = {
       id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
       number: Number(number),
-      date,
+      date: date || getToday(),
       time,
       observation: observation.trim(),
       createdAt: Date.now(),
@@ -90,6 +85,7 @@ function App() {
     setEntries((current) => [...current, newEntry]);
     setNumber("");
     setObservation("");
+    setDate(getToday());
     setFeedback("Registro salvo com sucesso.");
     window.setTimeout(() => setFeedback(""), 2500);
   }
@@ -101,38 +97,53 @@ function App() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-4 sm:px-6 bg-orange-300">
+    <main className="mx-auto min-h-screen w-full max-w-3xl px-4 sm:px-6 space-y-4 sm:space-y-2 bg-pink-200">
       {/* <header className="flex h-[72px] items-center justify-between border-b border-slate-200">
         <a
           href="#inicio"
           className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-800"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-700 text-white">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-500 text-white">
             R
           </span>
         </a>
       </header> */}
 
-      <section id="inicio" className="py-2 sm:py-2">
+      <section id="inicio" className="pt-2 sm:pt-2">
         
-        <h1 className="w-full text-center my-2 font-[manrope] uppercase text-3xl font-extrabold text-blue-900 sm:text-4xl">
-          Register
+        <h1 className="w-full text-center my-2 font-[manrope] uppercase text-3xl font-extrabold text-cyan-500 sm:text-4xl">
+          Glicose Register
         </h1>
         <p className="my-2 text-center text-sm xs:text-xs text-zinc-700">
           Adicione seus números e acompanhe seu histórico ao longo do tempo.
         </p>
       </section>
 
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(30,62,82,0.045)] sm:p-7">
+      <section className="rounded-2xl border border-slate-300/80 bg-white p-5 shadow-[0_8px_30px_rgba(30,62,82,0.045)] sm:p-7">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-lg font-bold text-blue-700">
+            <span className="text-lg font-bold text-cyan-500">
               NOVO REGISTRO
             </span>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-6">
+          <label
+            htmlFor="record-date"
+            className="mb-2 mt-5 block text-xs font-bold text-slate-600"
+          >
+            Data do registro <span className="font-normal text-slate-400">(opcional)</span>
+          </label>
+
+          <input
+            id="record-date"
+            type="date"
+            value={date}
+            max={getToday()}
+            onChange={(event) => setDate(event.target.value)}
+            className="md:h-11 h-9 w-full rounded-lg border border-slate-400 bg-slate-50 px-3 text-sm text-slate-600 outline-none transition"
+          />
           <label
             htmlFor="record-time"
             className="mb-2 mt-5 block text-xs font-bold text-slate-600"
@@ -146,11 +157,11 @@ function App() {
             value={time}
             onChange={(event) => setTime(event.target.value)}
             required
-            className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+            className="md:h-11 h-9 w-full rounded-lg border border-slate-400 bg-slate-50 px-3 text-sm text-slate-600 outline-none transition"
           />
 
           <label htmlFor="record-number" className="mb-2 mt-5 block text-xs font-bold text-slate-600">
-            Número inteiro
+            Glicose (mg/dl)
           </label>
           <input
             id="record-number"
@@ -161,19 +172,19 @@ function App() {
             value={number}
             onChange={(event) => setNumber(event.target.value)}
             required
-            className="h-14 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 font-[Manrope] text-xl font-bold text-slate-800 outline-none transition placeholder:font-medium placeholder:text-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+            className="md:h-14 h-10 w-full rounded-lg border border-slate-400 bg-slate-50 px-4 font-[Manrope] md:text-xl font-bold text-slate-800 outline-none transition placeholder:font-medium placeholder:text-slate-300"
           />
 
           <label htmlFor="record-observation" className="mb-2 mt-5 block text-xs font-bold text-slate-600">
-            Observação <span className="font-normal text-slate-400">(opcional)</span>
+            Observação <span className="font-normal text-slate-500">(opcional)</span>
           </label>
           <textarea
             id="record-observation"
-            rows="3"
+            rows="2"
             placeholder="Adicione algum detalhe sobre este registro..."
             value={observation}
             onChange={(event) => setObservation(event.target.value)}
-            className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-xs leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+            className="w-full resize-y rounded-lg border border-slate-400 bg-slate-50 px-3 py-3 text-xs leading-6 text-slate-700 outline-none transition placeholder:text-slate-400"
           />
 
           <div className="mt-4 flex items-end justify-between gap-3">
@@ -182,7 +193,7 @@ function App() {
             </p>
             <button
               type="submit"
-              className="inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg bg-blue-700 px-4 text-xs font-bold text-white shadow-md shadow-blue-700/15 transition hover:-translate-y-0.5 hover:bg-blue-700"
+              className="inline-flex md:h-11 h-9 shrink-0 items-center gap-3 rounded-lg bg-cyan-500 px-4 md:text-sm text-xs font-bold text-white shadow-md shadow-cyan-500/15 transition hover:-translate-y-0.5 hover:bg-cyan-500"
             >
               Salvar registro <span className="text-base">→</span>
             </button>
@@ -190,21 +201,21 @@ function App() {
         </form>
       </section>
 
-      <section className="pb-10 pt-10">
+      <section className="py-5 rounded-2xl border border-slate-300/80 bg-white p-5 shadow-[0_8px_30px_rgba(30,62,82,0.045)] sm:p-7">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h2 className="mt-1 font-[Manrope] text-2xl font-bold tracking-tight text-blue-800">
+            <h2 className="mt-1 font-[Manrope] md:text-2xl text-xl font-bold tracking-tight text-cyan-500">
               Registros anteriores
             </h2>
           </div>
-          <span className="rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-700">
-            {entries.length} {entries.length === 1 ? "registro" : "registros"}
+          <span className="rounded-full bg-cyan-50 md:px-3 md:py-1.5 px-2 py-1 md:text-sm text-xs md:font-semibold text-cyan-500">
+            {entries.length} {entries.length === 1 ? "Registro total" : "Registros totais"}
           </span>
         </div>
 
         {entries.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 px-5 py-9 text-center">
-            <span className="text-3xl text-blue-500">⌁</span>
+          <div className="rounded-xl border border-dashed border-slate-400 bg-zinc-100 px-5 py-9 text-center">
+            <span className="text-3xl text-cyan-500">⌁</span>
             <h3 className="mt-2 text-sm font-bold text-slate-800">
               Nenhum registro por aqui
             </h3>
@@ -215,28 +226,29 @@ function App() {
         ) : (
           Object.entries(groupedEntries).map(([month, monthEntries]) => (
             <div key={month} className="mb-7">
-              <div className="mb-3 flex items-center gap-3">
+              <div className="mb-2 flex items-center gap-4">
                 <h3 className="font-[Manrope] text-sm  font-bold text-slate-800">
                   {formatMonth(`${month}-01`)}
                 </h3>
                 <span className="text-[12px] text-slate-600">
                   {monthEntries.length}{" "}
-                  {monthEntries.length === 1 ? "registro" : "registros"}
+                  {monthEntries.length === 1 ? "Registro" : "Registros"}
                 </span>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              {/* DIV DOS REGISTROS FEITOS */}
+              <div className="overflow-hidden rounded-xl border border-slate-400 bg-white">
                 {monthEntries.map((entry) => (
                   <article
                     key={entry.id}
-                    className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-3 py-3 last:border-b-0 sm:px-4"
+                    className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300 px-3 py-3 last:border-b-0 sm:px-4"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-11 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-blue-50">
-                        <span className="font-[Manrope] text-base font-extrabold leading-none text-blue-700">
+                      <div className="flex h-11 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-cyan-50">
+                        <span className="font-[Manrope] text-base font-extrabold leading-none text-cyan-500">
                           {entry.date.slice(8, 10)}
                         </span>
-                        <span className="mt-1 text-[9px] uppercase text-blue-500">
+                        <span className="mt-1 md:text-xs text-[10px] uppercase text-cyan-500">
                           {new Date(
                             Number(entry.date.slice(0, 4)),
                             Number(entry.date.slice(5, 7)) - 1,
@@ -246,12 +258,12 @@ function App() {
                             .replace(".", "")}
                         </span>
                       </div>
-                      <div className="min-w-0 flex items-center justify-center gap-2 text-md border">
-                        <strong className="font-[Manrope] text-base font-bold text-slate-800">
-                          {entry.number.toLocaleString("pt-BR")}
+                      <div className="min-w-0 flex items-center justify-center gap-2 md:text-base text-sm">
+                        <strong className="font-[Manrope] font-bold text-slate-800">
+                          {entry.number.toLocaleString("pt-BR")} (mg/dl)
                         </strong>
                         <div className="flex flex-wrap items-center gap-2 font-medium text-slate-800">
-                          <span> - </span>
+                          <span> — </span>
                           <span>{entry.time || entry.period || "--:--"}</span>
                         </div>
                       </div>
@@ -268,15 +280,18 @@ function App() {
                             }))
                           }
                           aria-expanded={!!expanded[entry.id]}
-                          className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2 py-1.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-50"
+                          className="flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1.5 
+                          md:text-sm text-xs font-semibold text-cyan-500 transition hover:bg-cyan-100"
                         >
-                          {expanded[entry.id] ? "Recolher" : "Observação"}
+                          <span className="md:block hidden">
+                            {expanded[entry.id] ? "Recolher" : "Observação"}
+                          </span>
                           <span
                             className={`inline-block text-sm transition-transform ${
                               expanded[entry.id] ? "rotate-180" : ""
                             }`}
                           >
-                            ⌄
+                            ▼
                           </span>
                         </button>
                       )}
@@ -292,7 +307,7 @@ function App() {
                     </div>
 
                     {entry.observation && expanded[entry.id] && (
-                      <div className="ml-[52px] w-full whitespace-pre-wrap rounded-r-md border-l-2 border-blue-300 bg-slate-50 px-3 py-2.5 text-xs leading-5 text-slate-600">
+                      <div className="ml-[52px] w-full whitespace-pre-wrap rounded-r-md border-l-2 border-cyan-500 bg-slate-50 px-3 py-2.5 md:text-base text-sm leading-5 text-slate-600">
                         {entry.observation}
                       </div>
                     )}
@@ -304,7 +319,7 @@ function App() {
         )}
       </section>
 
-      <footer className="flex flex-col gap-2 border-t border-slate-900 py-6 text-sm sm:text-[10px]  text-slate-900 sm:flex-row sm:justify-between">
+      <footer className="flex flex-col gap-0 py-4 md:text-sm text-xs text-slate-900 sm:flex-row sm:justify-between">
         <span>Seus dados ficam salvos somente neste dispositivo.</span>
         <span>Feito para manter tudo em ordem.</span>
       </footer>
